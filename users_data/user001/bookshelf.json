@@ -1,0 +1,16 @@
+{
+    "userId": "user001",
+    "userName": "番茄用户",
+    "collectedBooks": ["dushi_shenji", "xiuxian_qiandao"],
+    "readingProgress": {
+        "dushi_shenji": {
+            "currentChapter": 3,
+            "lastReadTime": "2026-05-27 14:30:00"
+        },
+        "xiuxian_qiandao": {
+            "currentChapter": 5,
+            "lastReadTime": "2026-05-26 22:15:00"
+        }
+    },
+    "readingHistory": ["dushi_shenji", "xiuxian_qiandao", "guize_guaitan"]
+}

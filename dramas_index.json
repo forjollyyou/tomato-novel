@@ -1,0 +1,88 @@
+{
+    "dramas": [
+        {
+            "id": "drama_zongcai_guyue",
+            "title": "总裁的契约小娇妻",
+            "author": "甜心工作室",
+            "description": "豪门总裁与普通女孩的契约婚姻，层层误会与深情守护，最终收获真爱。",
+            "category": "爱情",
+            "status": "完结",
+            "hot": 12580000,
+            "score": 9.1,
+            "cover": "#e84393",
+            "chapterCount": 30,
+            "lastChapter": "第30章 大结局",
+            "type": "drama"
+        },
+        {
+            "id": "drama_chuanyue_shaon",
+            "title": "穿越之废柴皇子",
+            "author": "历史剧场",
+            "description": "现代演员穿越成古代皇子，用现代智慧在宫廷中步步为营。",
+            "category": "穿越",
+            "status": "连载",
+            "hot": 9680000,
+            "score": 8.8,
+            "cover": "#9b59b6",
+            "chapterCount": 45,
+            "lastChapter": "第45章 储君之争",
+            "type": "drama"
+        },
+        {
+            "id": "drama_dushi_fengyun",
+            "title": "都市风云录",
+            "author": "都市剧场",
+            "description": "职场小人物的逆袭人生，从被人看不起到成为商界大佬。",
+            "category": "都市",
+            "status": "完结",
+            "hot": 14520000,
+            "score": 9.3,
+            "cover": "#3498db",
+            "chapterCount": 50,
+            "lastChapter": "第50章 巅峰人生",
+            "type": "drama"
+        },
+        {
+            "id": "drama_xiuxian_zhi",
+            "title": "修仙之路",
+            "author": "仙侠剧场",
+            "description": "平凡少年意外获得修仙传承，从此踏上长生不老之路。",
+            "category": "仙侠",
+            "status": "连载",
+            "hot": 11250000,
+            "score": 9.0,
+            "cover": "#2ecc71",
+            "chapterCount": 38,
+            "lastChapter": "第38章 渡劫飞升",
+            "type": "drama"
+        },
+        {
+            "id": "drama_guize_gui",
+            "title": "规则怪谈",
+            "author": "悬疑剧场",
+            "description": "被困在规则世界中的主角，必须遵守每一条规则才能活下去。",
+            "category": "悬疑",
+            "status": "完结",
+            "hot": 8960000,
+            "score": 8.9,
+            "cover": "#e74c3c",
+            "chapterCount": 24,
+            "lastChapter": "第24章 逃出生天",
+            "type": "drama"
+        },
+        {
+            "id": "drama_xingji_liu",
+            "title": "星际流浪",
+            "author": "科幻剧场",
+            "description": "宇航员在星际漂流中遭遇外星文明，开启宇宙探索之旅。",
+            "category": "科幻",
+            "status": "连载",
+            "hot": 7560000,
+            "score": 8.7,
+            "cover": "#f39c12",
+            "chapterCount": 32,
+            "lastChapter": "第32章 星际联盟",
+            "type": "drama"
+        }
+    ]
+}

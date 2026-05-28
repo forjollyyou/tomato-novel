@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄免费小说 - 阅读器</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --accent: #ff6b6b;
+        }
+        .light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); max-width: 375px; margin: 0 auto; padding-bottom: 60px; }
+        .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background-color: var(--bg-secondary); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #2a2a2a; }
+        .nav-btn { font-size: 16px; color: var(--text-secondary); cursor: pointer; }
+        .book-title { font-size: 16px; font-weight: bold; color: var(--text-primary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .reader-content { padding: 16px; line-height: 1.8; font-size: 16px; min-height: calc(100vh - 120px); }
+        .chapter-title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 24px; padding: 16px 0; border-bottom: 1px solid #2a2a2a; }
+        .content-text { text-indent: 2em; margin-bottom: 16px; text-align: justify; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 375px; background-color: var(--bg-secondary); display: flex; border-top: 1px solid #2a2a2a; padding: 12px 0; z-index: 1000; }
+        .bottom-nav-item { flex: 1; text-align: center; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+        .menu-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); z-index: 2000; }
+        .menu-panel { position: absolute; bottom: 0; left: 0; right: 0; background-color: var(--bg-secondary); border-radius: 16px 16px 0 0; padding: 16px; }
+        .menu-title { font-size: 16px; font-weight: bold; margin-bottom: 16px; text-align: center; }
+        .chapter-list { max-height: 300px; overflow-y: auto; }
+        .chapter-item { padding: 12px 16px; border-bottom: 1px solid #2a2a2a; font-size: 14px; cursor: pointer; }
+        .chapter-item.current { color: var(--accent); font-weight: bold; }
+        .close-btn { position: absolute; top: 12px; right: 16px; font-size: 20px; color: var(--text-secondary); cursor: pointer; }
+        .progress-bar { width: 100%; height: 4px; background-color: #2a2a2a; border-radius: 2px; margin: 16px 0; cursor: pointer; }
+        .progress-fill { height: 100%; background-color: var(--accent); border-radius: 2px; }
+        .font-size-control { display: flex; align-items: center; justify-content: space-between; padding: 16px; margin-bottom: 16px; }
+        .font-size-btn { width: 40px; height: 40px; border-radius: 50%; background-color: #2a2a2a; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
+        .loading-state { text-align: center; padding: 40px 0; color: var(--text-secondary); }
+        
+        .book-intro-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-primary); z-index: 3000; overflow-y: auto; }
+        .book-intro-overlay.active { display: block; }
+        .book-intro-header { padding: 16px; display: flex; gap: 16px; background-color: var(--bg-secondary); }
+        .book-intro-cover { width: 100px; height: 133px; border-radius: 4px; flex-shrink: 0; }
+        .book-intro-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .book-intro-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: var(--text-primary); }
+        .book-intro-author { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+        .book-intro-meta { font-size: 12px; color: var(--text-secondary); }
+        .book-intro-section { padding: 16px; }
+        .book-intro-section-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: var(--text-primary); }
+        .book-intro-desc { font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+        .book-intro-btn { padding: 16px; background-color: var(--accent); color: #ffffff; text-align: center; font-size: 16px; font-weight: bold; cursor: pointer; border-radius: 8px; }
+        .book-intro-btn.fixed { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 375px; z-index: 3001; border-radius: 0; }
+        .confirm-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 4000; align-items: center; justify-content: center; }
+        .confirm-overlay.active { display: flex; }
+        .confirm-panel { background-color: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 80%; max-width: 280px; text-align: center; }
+        .confirm-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; color: var(--text-primary); }
+        .confirm-message { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+        .confirm-btns { display: flex; gap: 12px; }
+        .confirm-btn { flex: 1; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; border: none; }
+        .confirm-btn-cancel { background-color: var(--bg-tertiary); color: var(--text-primary); }
+        .confirm-btn-ok { background-color: var(--accent); color: #ffffff; }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="nav-btn" onclick="goBack()">← 返回</div>
+        <div class="book-title" id="book-title">书名</div>
+        <div class="nav-btn" onclick="toggleMenu()">菜单</div>
+    </div>
+
+    <div class="reader-content" id="reader-content">
+        <div class="chapter-title" id="chapter-title">章节标题</div>
+        <div id="content-text" class="loading-state">加载中...</div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="bottom-nav-item" onclick="prevChapter()">上一章</div>
+        <div class="bottom-nav-item" onclick="toggleMenu()">目录</div>
+        <div class="bottom-nav-item" id="shelf-btn" onclick="toggleShelf()">加入书架</div>
+        <div class="bottom-nav-item" onclick="nextChapter()">下一章</div>
+    </div>
+
+    <div class="menu-overlay" id="menu-overlay" onclick="toggleMenu()">
+        <div class="menu-panel" onclick="event.stopPropagation()">
+            <div class="close-btn" onclick="toggleMenu()">×</div>
+            <div class="menu-title" id="menu-book-title">书籍目录</div>
+            <div class="font-size-control">
+                <div class="font-size-btn" onclick="changeFontSize(-1)">-</div>
+                <div id="font-size-display">16px</div>
+                <div class="font-size-btn" onclick="changeFontSize(1)">+</div>
+            </div>
+            <div class="bottom-nav-item" onclick="openBookIntro()" style="background-color: var(--bg-tertiary); border-radius: 8px; margin-bottom: 12px; padding: 16px; font-size: 16px; font-weight: bold;">书本详情</div>
+            <div class="progress-bar" id="progress-bar" onclick="seekTo(event)">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="chapter-list" id="chapter-list"></div>
+        </div>
+    </div>
+
+    <div class="book-intro-overlay" id="book-intro-overlay">
+        <div class="top-nav" style="position: sticky; top: 0; z-index: 3002;">
+            <div class="nav-btn" onclick="closeBookIntro()">← 返回</div>
+            <div class="book-title">书籍详情</div>
+            <div class="nav-btn" style="visibility: hidden;">占位</div>
+        </div>
+        <div class="book-intro-header">
+            <div class="book-intro-cover" id="intro-cover"></div>
+            <div class="book-intro-info">
+                <div class="book-intro-title" id="intro-title"></div>
+                <div class="book-intro-author" id="intro-author"></div>
+                <div class="book-intro-meta" id="intro-meta"></div>
+            </div>
+        </div>
+        <div class="book-intro-section">
+            <div class="book-intro-section-title">简介</div>
+            <div class="book-intro-desc" id="intro-desc"></div>
+        </div>
+        <div style="display: flex; gap: 12px; padding: 0 16px 16px;">
+            <div class="book-intro-btn" id="intro-shelf-btn" onclick="toggleShelfFromIntro()" style="flex: 1; background-color: var(--bg-tertiary);">加入书架</div>
+            <div class="book-intro-btn" onclick="startReading()" style="flex: 2;">开始阅读</div>
+        </div>
+    </div>
+
+    <div class="confirm-overlay" id="confirm-overlay">
+        <div class="confirm-panel">
+            <div class="confirm-title">确认移除</div>
+            <div class="confirm-message">确定要从书架中移除《<span id="confirm-book-title"></span>》吗？</div>
+            <div class="confirm-btns">
+                <button class="confirm-btn confirm-btn-cancel" onclick="closeConfirm()">取消</button>
+                <button class="confirm-btn confirm-btn-ok" onclick="confirmRemove()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=2"></script>
+    <script>
+        let currentBook = '';
+        let currentChapter = 0;
+        let bookData = null;
+        let fontSize = 16;
+        let bookInfo = null;
+        let pendingRemove = false;
+
+        function getQueryParam(key) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(key);
+        }
+
+        async function loadBook(bookId) {
+            currentBook = bookId;
+            const contentDiv = document.getElementById('content-text');
+            contentDiv.innerHTML = '<div class="loading-state">加载中...</div>';
+            
+            try {
+                bookInfo = App.getBookById(bookId);
+                
+                let bookContent = null;
+                
+                if (bookId.startsWith('imported_')) {
+                    bookContent = await loadImportedBookContent(bookId);
+                } else {
+                    const response = await fetch(`books_content/${bookId}.json`);
+                    if (response.ok) {
+                        bookContent = await response.json();
+                    }
+                }
+                
+                if (!bookContent) {
+                    throw new Error('Book not found');
+                }
+                
+                bookData = bookContent;
+                
+                const progress = App.getReadingProgress(bookId);
+                if (progress) {
+                    currentChapter = progress.currentChapter;
+                    updateShelfBtn();
+                    showChapter(currentChapter);
+                } else {
+                    updateShelfBtn();
+                    openBookIntro();
+                }
+                
+                updateBookInfo();
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="loading-state">无法加载书籍内容</div>';
+                console.error('Error loading book:', error);
+            }
+        }
+
+        async function loadImportedBookContent(bookId) {
+            const text = localStorage.getItem(`importedBookContent_${bookId}`);
+            if (text) {
+                const chapters = parseTxtContent(text);
+                const bookInfo = App.getBookById(bookId);
+                return {
+                    id: bookId,
+                    title: bookInfo.title,
+                    chapters: chapters
+                };
+            }
+            return null;
+        }
+
+        function parseTxtContent(text) {
+            const lines = text.split('\n');
+            const chapters = [];
+            let currentChapter = null;
+            let currentContent = [];
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+
+                const chapterMatch = trimmed.match(/^第([一二三四五六七八九十百千\d]+)章[：:\s]*(.*)/);
+                if (chapterMatch) {
+                    if (currentChapter) {
+                        chapters.push({
+                            title: currentChapter,
+                            content: currentContent.join('\n\n')
+                        });
+                    }
+                    currentChapter = trimmed;
+                    currentContent = [];
+                } else {
+                    if (currentChapter) {
+                        currentContent.push(trimmed);
+                    }
+                }
+            }
+
+            if (currentChapter) {
+                chapters.push({
+                    title: currentChapter,
+                    content: currentContent.join('\n\n')
+                });
+            }
+
+            return chapters;
+        }
+
+        function updateBookInfo() {
+            document.getElementById('book-title').textContent = bookData.title;
+            document.getElementById('menu-book-title').textContent = bookData.title;
+            const chapterList = document.getElementById('chapter-list');
+            chapterList.innerHTML = '';
+            bookData.chapters.forEach((chapter, index) => {
+                const div = document.createElement('div');
+                div.className = `chapter-item ${index === currentChapter ? 'current' : ''}`;
+                div.textContent = chapter.title;
+                div.onclick = () => { showChapter(index); toggleMenu(); };
+                chapterList.appendChild(div);
+            });
+        }
+
+        function updateShelfBtn() {
+            const shelfBtn = document.getElementById('shelf-btn');
+            if (App.isBookCollected(currentBook)) {
+                shelfBtn.textContent = '移出书架';
+                shelfBtn.style.color = 'var(--accent)';
+            } else {
+                shelfBtn.textContent = '加入书架';
+                shelfBtn.style.color = 'var(--text-secondary)';
+            }
+        }
+
+        async function toggleShelf() {
+            const isCollected = App.isBookCollected(currentBook);
+            if (isCollected) {
+                document.getElementById('confirm-book-title').textContent = bookInfo.title;
+                document.getElementById('confirm-overlay').classList.add('active');
+                pendingRemove = true;
+            } else {
+                await App.toggleCollect(currentBook);
+                updateShelfBtn();
+            }
+        }
+
+        function closeConfirm() {
+            document.getElementById('confirm-overlay').classList.remove('active');
+            pendingRemove = false;
+        }
+
+        async function confirmRemove() {
+            if (pendingRemove) {
+                await App.toggleCollect(currentBook);
+                updateShelfBtn();
+                pendingRemove = false;
+            }
+            closeConfirm();
+        }
+
+        function openBookIntro() {
+            if (!bookInfo) return;
+            toggleMenu();
+            
+            document.getElementById('intro-cover').style.backgroundColor = bookInfo.cover || '#2a3a4a';
+            document.getElementById('intro-title').textContent = bookInfo.title;
+            document.getElementById('intro-author').textContent = bookInfo.author;
+            document.getElementById('intro-meta').textContent = `${bookInfo.category} · ${bookInfo.chapterCount}章 · ${bookInfo.status}`;
+            document.getElementById('intro-desc').textContent = bookInfo.description || '暂无简介';
+            
+            updateIntroShelfBtn();
+            document.getElementById('book-intro-overlay').classList.add('active');
+        }
+
+        function updateIntroShelfBtn() {
+            const btn = document.getElementById('intro-shelf-btn');
+            const isCollected = App.isBookCollected(currentBook);
+            if (isCollected) {
+                btn.textContent = '移出书架';
+                btn.style.backgroundColor = 'var(--accent)';
+                btn.style.color = '#ffffff';
+            } else {
+                btn.textContent = '加入书架';
+                btn.style.backgroundColor = 'var(--bg-tertiary)';
+                btn.style.color = 'var(--text-primary)';
+            }
+        }
+
+        async function toggleShelfFromIntro() {
+            const user = App.getCurrentUser();
+            if (!user) {
+                alert('请先登录');
+                return;
+            }
+            
+            const isCollected = await App.toggleCollect(currentBook);
+            updateShelfBtn();
+            updateIntroShelfBtn();
+        }
+
+        function closeBookIntro() {
+            document.getElementById('book-intro-overlay').classList.remove('active');
+        }
+
+        function startReading() {
+            closeBookIntro();
+            showChapter(0);
+        }
+
+        async function showChapter(index) {
+            if (!bookData || index < 0 || index >= bookData.chapters.length) return;
+            currentChapter = index;
+            const chapter = bookData.chapters[index];
+            document.getElementById('chapter-title').textContent = chapter.title;
+            const contentDiv = document.getElementById('content-text');
+            const paragraphs = chapter.content.split('\n\n').filter(p => p.trim());
+            contentDiv.innerHTML = paragraphs.map(p => `<div class="content-text">${p}</div>`).join('');
+            updateProgress();
+            document.querySelectorAll('.chapter-item').forEach((item, i) => item.classList.toggle('current', i === currentChapter));
+            
+            await App.updateReadingProgress(currentBook, currentChapter);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevChapter() { if (currentChapter > 0) showChapter(currentChapter - 1); }
+        function nextChapter() { if (currentChapter < bookData.chapters.length - 1) showChapter(currentChapter + 1); }
+        function updateProgress() { document.getElementById('progress-fill').style.width = `${((currentChapter + 1) / bookData.chapters.length) * 100}%`; }
+        function toggleMenu() { document.getElementById('menu-overlay').style.display = document.getElementById('menu-overlay').style.display === 'block' ? 'none' : 'block'; }
+        function changeFontSize(delta) { fontSize = Math.max(12, Math.min(24, fontSize + delta)); document.getElementById('font-size-display').textContent = fontSize + 'px'; document.querySelector('.reader-content').style.fontSize = fontSize + 'px'; }
+        function seekTo(event) { const bar = document.getElementById('progress-bar'); const x = event.clientX - bar.getBoundingClientRect().left; const index = Math.floor((x / bar.offsetWidth) * bookData.chapters.length); showChapter(Math.max(0, Math.min(index, bookData.chapters.length - 1))); }
+        function goBack() { history.back(); }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await App.init();
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') document.body.classList.add('light-mode');
+            
+            const bookId = getQueryParam('book');
+            if (bookId) loadBook(bookId);
+        });
+    </script>
+</body>
+</html>

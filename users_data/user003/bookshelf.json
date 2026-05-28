@@ -1,0 +1,12 @@
+{
+    "userId": "user003",
+    "userName": "书虫",
+    "collectedBooks": ["dushi_shenji", "xiuxian_qiandao", "guize_guaitan", "xuanhuan_laozu"],
+    "readingProgress": {
+        "xuanhuan_laozu": {
+            "currentChapter": 0,
+            "lastReadTime": "2026-05-27 09:00:00"
+        }
+    },
+    "readingHistory": ["xuanhuan_laozu", "dushi_shenji", "xiuxian_qiandao", "guize_guaitan"]
+}

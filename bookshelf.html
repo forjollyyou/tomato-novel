@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄免费小说 - 书架</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --border-color: #2a2a2a;
+            --accent: #ff6b6b;
+        }
+        .light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e0e0e0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); max-width: 375px; margin: 0 auto; padding-bottom: 60px; }
+        ::-webkit-scrollbar { display: none; }
+
+        .login-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 3000; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .login-overlay.active { display: flex; }
+        .login-panel { background-color: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 100%; max-width: 320px; }
+        .login-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 24px; }
+        .login-input { width: 100%; padding: 12px 16px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-tertiary); color: var(--text-primary); font-size: 14px; outline: none; }
+        .login-btn { width: 100%; padding: 12px; background-color: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 16px; }
+        .login-error { color: #ff6b6b; font-size: 12px; text-align: center; margin-top: 12px; }
+        .login-hint { text-align: center; margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+
+        .top-nav { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background-color: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        .nav-tab { font-size: 16px; color: var(--text-secondary); }
+        .nav-tab.active { color: var(--text-primary); font-weight: bold; }
+
+        .books-grid { margin: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .book-card { position: relative; cursor: pointer; }
+        .book-cover { width: 100%; aspect-ratio: 3/4; border-radius: 4px; border: 1px solid var(--border-color); }
+        .book-badge { position: absolute; top: 4px; right: 4px; background-color: var(--accent); color: #ffffff; font-size: 10px; padding: 2px 6px; border-radius: 2px; }
+        .book-title { font-size: 12px; color: var(--text-primary); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; }
+        .book-progress { font-size: 10px; color: var(--text-secondary); margin-top: 4px; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 375px; background-color: var(--bg-primary); display: flex; border-top: 1px solid var(--border-color); padding: 16px 0; z-index: 1000; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 16px; cursor: pointer; position: relative; }
+        .nav-item.active { color: var(--text-primary); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+        .empty-icon { font-size: 64px; margin-bottom: 16px; }
+        .empty-title { font-size: 18px; margin-bottom: 8px; color: var(--text-primary); }
+        .empty-desc { font-size: 14px; margin-bottom: 16px; }
+        .go-to-store-btn { background-color: var(--accent); color: #ffffff; padding: 10px 24px; border-radius: 20px; cursor: pointer; display: inline-block; }
+
+        .login-btn-text { color: var(--accent); cursor: pointer; }
+
+        .filter-bar { display: flex; gap: 8px; padding: 12px 16px; }
+        .filter-btn { padding: 6px 16px; border-radius: 16px; font-size: 13px; background-color: var(--bg-tertiary); color: var(--text-secondary); border: none; cursor: pointer; }
+        .filter-btn.active { background-color: var(--accent); color: #ffffff; }
+
+        .import-card { position: relative; cursor: pointer; }
+        .import-card .book-cover { width: 100%; aspect-ratio: 3/4; border-radius: 4px; border: 1px solid var(--border-color); background-color: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--text-secondary); }
+        .import-card .book-title { font-size: 12px; color: var(--text-primary); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; text-align: center; }
+        .import-card .book-badge-import { position: absolute; top: 4px; right: 4px; background-color: #3498db; color: #ffffff; font-size: 10px; padding: 2px 6px; border-radius: 2px; }
+
+        .import-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 3000; align-items: center; justify-content: center; }
+        .import-overlay.active { display: flex; }
+        .import-panel { background-color: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 80%; max-width: 300px; }
+        .import-title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+        .import-input-group { margin-bottom: 16px; }
+        .import-label { font-size: 14px; color: var(--text-secondary); display: block; margin-bottom: 8px; }
+        .import-input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-tertiary); color: var(--text-primary); font-size: 14px; outline: none; }
+        .import-btn { width: 100%; padding: 12px; background-color: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .import-cancel { width: 100%; padding: 12px; background-color: var(--bg-tertiary); color: var(--text-primary); border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 8px; }
+        .import-hint { font-size: 12px; color: var(--text-secondary); text-align: center; margin-top: 12px; }
+        .file-input { display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-panel">
+            <div class="login-title">登录</div>
+            <input type="text" class="login-input" id="loginUserId" placeholder="用户代码">
+            <input type="password" class="login-input" id="loginPassword" placeholder="密码">
+            <button class="login-btn" onclick="handleLogin()">登录</button>
+            <div class="login-error" id="loginError"></div>
+            <div class="login-hint">测试账号: user001 / 123456</div>
+        </div>
+    </div>
+
+    <div class="top-nav">
+        <div class="nav-tab active" id="tab-collected">我的收藏</div>
+        <div class="nav-tab" id="tab-history">阅读历史</div>
+    </div>
+
+    <div id="contentArea">
+        <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <div class="empty-title">请先登录</div>
+            <div class="empty-desc">登录后可以查看您的收藏和阅读历史</div>
+            <div class="go-to-store-btn" onclick="openLogin()">立即登录</div>
+        </div>
+    </div>
+
+    <div class="import-overlay" id="importOverlay">
+        <div class="import-panel">
+            <div class="import-title">导入书籍</div>
+            <div class="import-input-group">
+                <label class="import-label">书名</label>
+                <input type="text" class="import-input" id="importBookName" placeholder="请输入书名">
+            </div>
+            <div class="import-input-group">
+                <label class="import-label">作者</label>
+                <input type="text" class="import-input" id="importAuthor" placeholder="请输入作者">
+            </div>
+            <div class="import-input-group">
+                <label class="import-label">选择TXT文件</label>
+                <input type="text" class="import-input" id="importFileName" placeholder="请选择文件" readonly onclick="document.getElementById('importFile').click()">
+                <input type="file" id="importFile" class="file-input" accept=".txt" onchange="handleFileSelect(this)">
+            </div>
+            <button class="import-btn" onclick="handleImport()">导入</button>
+            <button class="import-cancel" onclick="closeImport()">取消</button>
+            <div class="import-hint">提示：TXT文件需要按章节划分，章节标题格式为"第X章"</div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'"><span>书城</span></div>
+        <div class="nav-item" onclick="location.href='drama.html'"><span>短剧</span></div>
+        <div class="nav-item active" onclick="location.href='bookshelf.html'"><span>书架</span></div>
+        <div class="nav-item" onclick="location.href='mine.html'"><span>我的</span></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let currentTab = 'collected';
+        let currentFilter = '全部';
+        let selectedFile = null;
+        let importedBooks = [];
+
+        async function initApp() {
+            await App.init();
+            const user = App.getCurrentUser();
+            if (user) {
+                loadImportedBooks();
+                const hash = window.location.hash.slice(1);
+                if (hash === 'history' || hash === 'collected') {
+                    currentTab = hash;
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.getElementById(`tab-${hash}`).classList.add('active');
+                }
+                renderContent();
+            }
+        }
+
+        function loadImportedBooks() {
+            const user = App.getCurrentUser();
+            if (!user) return;
+            const key = `importedBooks_${user.userId}`;
+            importedBooks = JSON.parse(localStorage.getItem(key) || '[]');
+        }
+
+        function saveImportedBooks() {
+            const user = App.getCurrentUser();
+            if (!user) return;
+            const key = `importedBooks_${user.userId}`;
+            localStorage.setItem(key, JSON.stringify(importedBooks));
+        }
+
+        function getStatusBadge(status) {
+            const badgeMap = {
+                '完结': '完结',
+                '连载': '连载',
+                '断更': '断更'
+            };
+            const badge = badgeMap[status] || status;
+            return `<div class="book-badge">${badge}</div>`;
+        }
+
+        function getStatusFromBook(book) {
+            if (book.isImported) return '导入';
+            return book.status || '连载';
+        }
+
+        function renderContent() {
+            if (currentTab === 'history') {
+                renderHistory();
+            } else {
+                renderCollectedBooks();
+            }
+        }
+
+        function renderFilterBar() {
+            return `
+                <div class="filter-bar">
+                    <button class="filter-btn ${currentFilter === '全部' ? 'active' : ''}" onclick="setFilter('全部')">全部</button>
+                    <button class="filter-btn ${currentFilter === '小说' ? 'active' : ''}" onclick="setFilter('小说')">小说</button>
+                    <button class="filter-btn ${currentFilter === '短剧' ? 'active' : ''}" onclick="setFilter('短剧')">短剧</button>
+                    <button class="filter-btn ${currentFilter === '导入' ? 'active' : ''}" onclick="setFilter('导入')">导入</button>
+                </div>
+            `;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderContent();
+        }
+
+        function filterBooks(books) {
+            if (currentFilter === '全部') return books;
+            if (currentFilter === '小说') return books.filter(b => b.type !== 'drama' && !b.isImported);
+            if (currentFilter === '短剧') return books.filter(b => b.type === 'drama');
+            if (currentFilter === '导入') return books.filter(b => b.isImported);
+            return books;
+        }
+
+        function getAllCollectedBooks() {
+            const shelf = App.getUserShelf();
+            const collectedIds = shelf ? shelf.collectedBooks : [];
+            const normalBooks = collectedIds.map(id => App.getBookById(id)).filter(Boolean);
+            const importIds = importedBooks.map(b => b.id);
+            const allIds = [...new Set([...collectedIds, ...importIds])];
+            return allIds.map(id => {
+                const normalBook = normalBooks.find(b => b.id === id);
+                if (normalBook) return normalBook;
+                return importedBooks.find(b => b.id === id);
+            }).filter(Boolean);
+        }
+
+        function renderCollectedBooks() {
+            const allBooks = getAllCollectedBooks();
+            const books = filterBooks(allBooks);
+            const showImportCard = currentFilter === '全部' || currentFilter === '导入';
+            
+            if (books.length === 0) {
+                const showEmptyState = currentFilter !== '导入';
+                document.getElementById('contentArea').innerHTML = `
+                    ${renderFilterBar()}
+                    <div class="books-grid">
+                        ${showImportCard ? `<div class="import-card" onclick="openImport()">
+                            <div class="book-cover" style="background-color: var(--bg-tertiary);">+</div>
+                            <div class="book-title">导入书籍</div>
+                        </div>` : ''}
+                    </div>
+                    ${showEmptyState ? `<div class="empty-state">
+                        <div class="empty-icon">📖</div>
+                        <div class="empty-title">暂无${currentFilter === '全部' ? '收藏' : currentFilter}</div>
+                        <div class="empty-desc">快去书城${currentFilter === '全部' ? '收藏' : '发现'}喜欢的${currentFilter === '全部' ? '书籍' : currentFilter}吧</div>
+                        <div class="go-to-store-btn" onclick="goToStore()">去书城</div>
+                    </div>` : ''}
+                `;
+                return;
+            }
+
+            document.getElementById('contentArea').innerHTML = `
+                ${renderFilterBar()}
+                <div class="books-grid">
+                    ${showImportCard ? `<div class="import-card" onclick="openImport()">
+                        <div class="book-cover" style="background-color: var(--bg-tertiary);">+</div>
+                        <div class="book-title">导入书籍</div>
+                    </div>` : ''}
+                    ${books.map(book => {
+                        const progress = getReadingProgress(book.id);
+                        const status = getStatusFromBook(book);
+                        return `
+                            <div class="book-card" onclick="openReader('${book.id}')">
+                                <div class="book-cover" style="background-color: ${book.cover || '#2a3a4a'};"></div>
+                                ${getStatusBadge(status)}
+                                <div class="book-title">${book.title}</div>
+                                <div class="book-progress">${progress ? `第${progress.currentChapter + 1}章` : (book.chapterCount ? book.chapterCount + '章' : '未读')}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderHistory() {
+            const shelf = App.getUserShelf();
+            const historyIds = shelf ? shelf.readingHistory : [];
+            
+            const allBooks = historyIds.map(id => App.getBookById(id)).filter(Boolean);
+            const books = filterBooks(allBooks);
+            
+            if (books.length === 0) {
+                document.getElementById('contentArea').innerHTML = `
+                    ${renderFilterBar()}
+                    <div class="empty-state">
+                        <div class="empty-icon">📑</div>
+                        <div class="empty-title">暂无${currentFilter === '全部' ? '阅读历史' : currentFilter + '记录'}</div>
+                        <div class="empty-desc">快去书城发现好书吧</div>
+                        <div class="go-to-store-btn" onclick="goToStore()">去书城</div>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('contentArea').innerHTML = `
+                ${renderFilterBar()}
+                <div class="books-grid">
+                    ${books.map(book => {
+                        const progress = getReadingProgress(book.id);
+                        const status = getStatusFromBook(book);
+                        return `
+                            <div class="book-card" onclick="openReader('${book.id}')">
+                                <div class="book-cover" style="background-color: ${book.cover || '#2a3a4a'};"></div>
+                                ${getStatusBadge(status)}
+                                <div class="book-title">${book.title}</div>
+                                <div class="book-progress">${progress ? `第${progress.currentChapter + 1}章` : '未阅读'}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openImport() {
+            document.getElementById('importBookName').value = '';
+            document.getElementById('importAuthor').value = '';
+            document.getElementById('importFileName').value = '';
+            selectedFile = null;
+            document.getElementById('importOverlay').classList.add('active');
+        }
+
+        function closeImport() {
+            document.getElementById('importOverlay').classList.remove('active');
+        }
+
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('importFileName').value = file.name;
+            }
+        }
+
+        async function handleImport() {
+            try {
+                const bookName = document.getElementById('importBookName').value.trim();
+                const author = document.getElementById('importAuthor').value.trim();
+                
+                if (!bookName) {
+                    alert('请输入书名');
+                    return;
+                }
+                if (!author) {
+                    alert('请输入作者');
+                    return;
+                }
+                if (!selectedFile) {
+                    alert('请选择TXT文件');
+                    return;
+                }
+
+                if (selectedFile.size > 20 * 1024 * 1024) {
+                    alert('文件大小不能超过20MB');
+                    return;
+                }
+
+                const text = await selectedFile.text();
+                
+                if (text.length > 20000000) {
+                    alert('文件内容不能超过2000万字');
+                    return;
+                }
+
+                const chapters = parseTxtContent(text);
+                
+                if (chapters.length === 0) {
+                    alert('TXT文件格式不正确，请确保章节标题格式为"第X章"');
+                    return;
+                }
+
+                const user = App.getCurrentUser();
+                const bookId = `imported_${user.userId}_${Date.now()}`;
+                
+                const importedBook = {
+                    id: bookId,
+                    title: bookName,
+                    author: author,
+                    description: '用户导入的书籍',
+                    category: '导入',
+                    status: '连载',
+                    cover: '#4a90d9',
+                    chapterCount: chapters.length,
+                    lastChapter: chapters[chapters.length - 1].title,
+                    type: 'novel',
+                    isImported: true
+                };
+
+                importedBooks.push(importedBook);
+                saveImportedBooks();
+
+                localStorage.setItem(`importedBookContent_${bookId}`, text);
+
+                const isCollected = await App.toggleCollect(bookId);
+                if (!isCollected) {
+                    throw new Error('收藏失败');
+                }
+                
+                closeImport();
+                renderContent();
+                
+                alert('导入成功');
+            } catch (error) {
+                console.error('导入失败:', error);
+                alert('导入失败，请重试');
+            }
+        }
+
+        function parseTxtContent(text) {
+            const lines = text.split('\n');
+            const chapters = [];
+            let currentChapter = null;
+            let currentContent = [];
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+
+                const chapterMatch = trimmed.match(/^第([一二三四五六七八九十百千\d]+)章[：:\s]*(.*)/);
+                if (chapterMatch) {
+                    if (currentChapter) {
+                        chapters.push({
+                            title: currentChapter,
+                            content: currentContent.join('\n\n')
+                        });
+                    }
+                    currentChapter = trimmed;
+                    currentContent = [];
+                } else {
+                    if (currentChapter) {
+                        currentContent.push(trimmed);
+                    }
+                }
+            }
+
+            if (currentChapter) {
+                chapters.push({
+                    title: currentChapter,
+                    content: currentContent.join('\n\n')
+                });
+            }
+
+            return chapters;
+        }
+
+        function getReadingProgress(bookId) {
+            return App.getReadingProgress(bookId);
+        }
+
+        function openReader(bookId) {
+            window.location.href = `reader.html?book=${bookId}`;
+        }
+
+        function goToStore() {
+            window.location.href = 'index.html';
+        }
+
+        function openLogin() {
+            document.getElementById('loginOverlay').classList.add('active');
+        }
+
+        async function handleLogin() {
+            const userId = document.getElementById('loginUserId').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            const success = await App.login(userId, password);
+            if (success) {
+                document.getElementById('loginOverlay').classList.remove('active');
+                errorDiv.textContent = '';
+                renderContent();
+            } else {
+                errorDiv.textContent = '用户名或密码错误';
+            }
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const user = App.getCurrentUser();
+                if (!user) {
+                    openLogin();
+                    return;
+                }
+                
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentTab = this.id.replace('tab-', '');
+                renderContent();
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            loadTheme();
+        });
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+            }
+        }
+    </script>
+</body>
+</html>

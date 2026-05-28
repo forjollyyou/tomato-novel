@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄免费小说 - 我的</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --border-color: #2a2a2a;
+            --accent: #ff6b6b;
+        }
+        .light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e0e0e0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); max-width: 375px; margin: 0 auto; padding-bottom: 60px; }
+        ::-webkit-scrollbar { display: none; }
+
+        .login-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 3000; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .login-overlay.active { display: flex; }
+        .login-panel { background-color: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 100%; max-width: 320px; }
+        .login-tabs { display: flex; margin-bottom: 24px; }
+        .login-tab { flex: 1; text-align: center; padding: 8px; font-size: 16px; font-weight: bold; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+        .login-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .login-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 24px; }
+        .login-input { width: 100%; padding: 12px 16px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-tertiary); color: var(--text-primary); font-size: 14px; outline: none; }
+        .login-btn { width: 100%; padding: 12px; background-color: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 16px; }
+        .login-error { color: #ff6b6b; font-size: 12px; text-align: center; margin-top: 12px; }
+        .login-hint { text-align: center; margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+
+        .top-nav { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background-color: var(--bg-primary); position: sticky; top: 0; z-index: 100; }
+        .search-box { flex: 1; background-color: var(--bg-tertiary); border-radius: 20px; padding: 10px 16px; color: var(--text-primary); border: none; outline: none; font-size: 14px; }
+        .search-box::placeholder { color: var(--text-secondary); }
+        .nav-icon-right { font-size: 20px; color: var(--text-primary); cursor: pointer; }
+
+        .my-header { padding: 20px 16px; background-color: var(--bg-secondary); display: flex; align-items: center; gap: 16px; }
+        .my-avatar { width: 64px; height: 64px; background: var(--bg-tertiary); border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color); }
+        .avatar-placeholder { width: 100%; height: 100%; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; }
+        .my-info { flex: 1; }
+        .my-name { font-size: 18px; font-weight: bold; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+        .user-level { background-color: var(--accent); color: #ffffff; font-size: 10px; padding: 2px 6px; border-radius: 8px; }
+        .my-stats { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .stat-value { color: var(--text-primary); font-weight: bold; }
+
+        .menu-section { margin: 16px; background-color: var(--bg-secondary); border-radius: 12px; padding: 16px; }
+        .notification-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+        .notification-left { display: flex; align-items: center; gap: 12px; }
+        .notification-icon { width: 32px; height: 32px; background-color: var(--bg-tertiary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .notification-text { font-size: 14px; color: var(--text-primary); }
+        .notification-arrow { color: var(--text-secondary); font-size: 14px; }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .menu-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .menu-icon { width: 40px; height: 40px; background-color: var(--bg-tertiary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .menu-text { font-size: 11px; color: var(--text-secondary); text-align: center; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 375px; background-color: var(--bg-primary); display: flex; border-top: 1px solid var(--border-color); padding: 16px 0; z-index: 1000; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 16px; cursor: pointer; position: relative; }
+        .nav-item.active { color: var(--text-primary); }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+        .empty-icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-title { font-size: 16px; margin-bottom: 8px; color: var(--text-primary); }
+        .login-btn-text { color: var(--accent); cursor: pointer; }
+        
+        .recommend-section { margin: 16px; background-color: var(--bg-secondary); border-radius: 12px; padding: 16px; overflow: hidden; }
+        .recommend-section:last-of-type { margin-bottom: 80px; }
+        .recommend-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .recommend-title { font-size: 16px; font-weight: bold; color: var(--text-primary); }
+        .recommend-more { font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+        
+        .recommend-list { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-gap: 16px 20px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+        .recommend-item { width: 168px; display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
+        .recommend-cover { width: 48px; height: 64px; border-radius: 4px; flex-shrink: 0; border: 1px solid var(--border-color); }
+        .recommend-info { flex: 1; display: flex; flex-direction: column; padding: 2px 0; }
+        .recommend-name { font-size: 13px; line-height: 1.3; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .recommend-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+        
+        .profile-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 3000; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .profile-overlay.active { display: flex; }
+        .profile-panel { background-color: var(--bg-secondary); border-radius: 16px; padding: 24px; width: 100%; max-width: 320px; }
+        .profile-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 24px; }
+        .profile-label { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+        .profile-input { width: 100%; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-tertiary); color: var(--text-primary); font-size: 14px; outline: none; }
+        .profile-input:disabled { opacity: 0.6; cursor: not-allowed; }
+        .profile-success { color: #2ecc71; font-size: 12px; text-align: center; margin-top: 12px; display: none; }
+        .profile-success.show { display: block; }
+        .profile-close { position: absolute; top: 16px; right: 16px; font-size: 24px; color: var(--text-secondary); cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-panel">
+            <div class="login-tabs">
+                <div class="login-tab active" id="tabLogin" onclick="showLogin()">登录</div>
+                <div class="login-tab" id="tabRegister" onclick="showRegister()">注册</div>
+            </div>
+            
+            <div id="loginForm">
+                <input type="text" class="login-input" id="loginUserId" placeholder="用户代码">
+                <input type="password" class="login-input" id="loginPassword" placeholder="密码">
+                <button class="login-btn" onclick="handleLogin()">登录</button>
+                <div class="login-error" id="loginError"></div>
+                <div class="login-hint">测试账号: user001 / 123456</div>
+            </div>
+            
+            <div id="registerForm" style="display: none;">
+                <input type="tel" class="login-input" id="registerPhone" placeholder="手机号">
+                <input type="text" class="login-input" id="registerUserName" placeholder="用户名">
+                <input type="password" class="login-input" id="registerPassword" placeholder="密码">
+                <input type="password" class="login-input" id="registerConfirmPassword" placeholder="确认密码">
+                <button class="login-btn" onclick="handleRegister()">注册</button>
+                <div class="login-error" id="registerError"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-nav">
+        <input type="text" class="search-box" placeholder="搜索小说、漫画、短剧">
+        <span class="nav-icon-right" id="theme-toggle">☼</span>
+        <span class="nav-icon-right">☰</span>
+    </div>
+
+    <div id="contentArea">
+        <div class="my-header">
+            <div class="my-avatar">
+                <div class="avatar-placeholder">
+                    <span style="font-size: 28px; color: var(--text-secondary);">👤</span>
+                </div>
+            </div>
+            <div class="my-info">
+                <div class="my-name">
+                    <span id="userName">未登录</span>
+                </div>
+                <div class="my-stats" id="userStats">
+                    <span class="login-btn-text" onclick="openLogin()">请登录查看详情</span>
+                </div>
+            </div>
+            <span style="color: var(--text-secondary); font-size: 16px; cursor: pointer;" id="logoutBtn" onclick="handleLogout()" style="display: none;">退出</span>
+        </div>
+
+        <div class="menu-section">
+            <div class="menu-grid">
+                <div class="menu-item" onclick="handleMenuClick('orders')">
+                    <div class="menu-icon">📋</div>
+                    <span class="menu-text">我的订单</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('history')">
+                    <div class="menu-icon">🕐</div>
+                    <span class="menu-text">浏览历史</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('messages')">
+                    <div class="menu-icon">💬</div>
+                    <span class="menu-text">我的消息</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('writer')">
+                    <div class="menu-icon">✏️</div>
+                    <span class="menu-text">成为作家</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('appointment')">
+                    <div class="menu-icon">📅</div>
+                    <span class="menu-text">我的预约</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('likes')">
+                    <div class="menu-icon">👍</div>
+                    <span class="menu-text">我的点赞</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('download')">
+                    <div class="menu-icon">⬇️</div>
+                    <span class="menu-text">我的下载</span>
+                </div>
+                <div class="menu-item" onclick="handleMenuClick('feedback')">
+                    <div class="menu-icon">📝</div>
+                    <span class="menu-text">反馈与帮助</span>
+                </div>
+                <div class="menu-item" onclick="openProfile()">
+                    <div class="menu-icon">⚙️</div>
+                    <span class="menu-text">个人设置</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-overlay" id="profileOverlay">
+            <div class="profile-panel" style="position: relative;">
+                <span class="profile-close" onclick="closeProfile()">×</span>
+                <div class="profile-title">个人信息</div>
+                <label class="profile-label">用户代码</label>
+                <input type="text" class="profile-input" id="profileUserId" disabled>
+                <label class="profile-label">用户名</label>
+                <input type="text" class="profile-input" id="profileUserName" placeholder="请输入用户名">
+                <label class="profile-label">新密码（如需修改）</label>
+                <input type="password" class="profile-input" id="profilePassword" placeholder="请输入新密码">
+                <label class="profile-label">确认密码</label>
+                <input type="password" class="profile-input" id="profileConfirmPassword" placeholder="请确认新密码">
+                <button class="login-btn" onclick="saveProfile()">保存修改</button>
+                <div class="login-error" id="profileError"></div>
+                <div class="profile-success" id="profileSuccess">修改成功！</div>
+            </div>
+        </div>
+
+        <div class="recommend-section">
+            <div class="recommend-header">
+                <span class="recommend-title">为你推荐</span>
+                <span class="recommend-more">更多 ></span>
+            </div>
+            <div class="recommend-list" id="bookRecommend"></div>
+        </div>
+
+        <div class="recommend-section">
+            <div class="recommend-header">
+                <span class="recommend-title">短剧推荐</span>
+                <span class="recommend-more">更多 ></span>
+            </div>
+            <div class="recommend-list" id="dramaRecommend"></div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='index.html'"><span>书城</span></div>
+        <div class="nav-item" onclick="location.href='drama.html'"><span>短剧</span></div>
+        <div class="nav-item" onclick="location.href='bookshelf.html'"><span>书架</span></div>
+        <div class="nav-item active" onclick="location.href='mine.html'"><span>我的</span></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        async function initApp() {
+            await App.init();
+            const user = App.getCurrentUser();
+            updateUserUI(user);
+            renderRecommendations();
+        }
+
+        async function renderRecommendations() {
+            const books = App.getBooksIndex();
+            const bookRecommend = document.getElementById('bookRecommend');
+            const dramaRecommend = document.getElementById('dramaRecommend');
+            
+            const recommendBooks = books.slice(0, 9);
+            bookRecommend.innerHTML = recommendBooks.map((book, index) => `
+                <div class="recommend-item" onclick="openReader('${book.id}')">
+                    <div class="recommend-cover" style="background-color: ${book.cover};"></div>
+                    <div class="recommend-info">
+                        <div class="recommend-name">${book.title}</div>
+                        <div class="recommend-meta">${book.category} · ${formatHot(book.hot)}热度</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            const dramaList = [
+                { name: '总裁的契约小娇妻', category: '爱情', cover: '#e84393', hot: 1258 },
+                { name: '穿越之废柴皇子', category: '穿越', cover: '#9b59b6', hot: 968 },
+                { name: '都市风云录', category: '都市', cover: '#3498db', hot: 1452 },
+                { name: '修仙之路', category: '仙侠', cover: '#2ecc71', hot: 1125 },
+                { name: '规则怪谈', category: '悬疑', cover: '#e74c3c', hot: 896 },
+                { name: '星际流浪', category: '科幻', cover: '#f39c12', hot: 756 }
+            ];
+            dramaRecommend.innerHTML = dramaList.map((drama, index) => `
+                <div class="recommend-item" onclick="location.href='drama.html'">
+                    <div class="recommend-cover" style="background-color: ${drama.cover};"></div>
+                    <div class="recommend-info">
+                        <div class="recommend-name">${drama.name}</div>
+                        <div class="recommend-meta">${drama.category} · ${formatHot(drama.hot)}热度</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatHot(hot) {
+            if (hot >= 10000) return (hot / 10000).toFixed(1) + '万';
+            return hot.toString();
+        }
+
+        function openReader(bookId) {
+            location.href = `reader.html?book=${bookId}`;
+        }
+
+        function goToBookshelf(tab) {
+            location.href = `bookshelf.html#${tab}`;
+        }
+
+        function updateUserUI(user) {
+            const userName = document.getElementById('userName');
+            const userStats = document.getElementById('userStats');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            if (user) {
+                userName.textContent = user.userName;
+                userStats.innerHTML = `
+                    <span onclick="goToBookshelf('collected')" style="cursor: pointer;">收藏 <span class="stat-value">${getCollectedCount()}</span></span>
+                    <span onclick="goToBookshelf('history')" style="cursor: pointer;">历史 <span class="stat-value">${getHistoryCount()}</span></span>
+                `;
+                logoutBtn.style.display = 'block';
+            } else {
+                userName.textContent = '未登录';
+                userStats.innerHTML = '<span class="login-btn-text" onclick="openLogin()">请登录查看详情</span>';
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        function getCollectedCount() {
+            const shelf = App.getUserShelf();
+            return shelf ? shelf.collectedBooks.length : 0;
+        }
+
+        function getHistoryCount() {
+            const shelf = App.getUserShelf();
+            return shelf ? shelf.readingHistory.length : 0;
+        }
+
+        function openLogin() {
+            document.getElementById('loginOverlay').classList.add('active');
+            showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('tabLogin').classList.add('active');
+            document.getElementById('tabRegister').classList.remove('active');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        function showRegister() {
+            document.getElementById('tabRegister').classList.add('active');
+            document.getElementById('tabLogin').classList.remove('active');
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerError').textContent = '';
+        }
+
+        async function handleLogin() {
+            const userId = document.getElementById('loginUserId').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!userId || !password) {
+                errorDiv.textContent = '请输入用户代码和密码';
+                return;
+            }
+
+            const success = await App.login(userId, password);
+            if (success) {
+                const user = App.getCurrentUser();
+                updateUserUI(user);
+                document.getElementById('loginOverlay').classList.remove('active');
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = '用户代码或密码错误';
+            }
+        }
+
+        async function handleRegister() {
+            const phone = document.getElementById('registerPhone').value;
+            const userName = document.getElementById('registerUserName').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const errorDiv = document.getElementById('registerError');
+            
+            if (!phone || !userName || !password || !confirmPassword) {
+                errorDiv.textContent = '请填写所有信息';
+                return;
+            }
+            
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            if (!phoneRegex.test(phone)) {
+                errorDiv.textContent = '请输入正确的手机号';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorDiv.textContent = '两次输入的密码不一致';
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorDiv.textContent = '密码长度至少6位';
+                return;
+            }
+            
+            const result = await App.register(phone, userName, password);
+            if (result.success) {
+                const user = App.getCurrentUser();
+                updateUserUI(user);
+                document.getElementById('loginOverlay').classList.remove('active');
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = result.message || '注册失败';
+            }
+        }
+
+        function handleLogout() {
+            App.logout();
+            updateUserUI(null);
+            location.reload();
+        }
+
+        function openProfile() {
+            const user = App.getCurrentUser();
+            if (!user) {
+                openLogin();
+                return;
+            }
+            
+            document.getElementById('profileUserId').value = user.userId;
+            document.getElementById('profileUserName').value = user.userName;
+            document.getElementById('profilePassword').value = '';
+            document.getElementById('profileConfirmPassword').value = '';
+            document.getElementById('profileError').textContent = '';
+            document.getElementById('profileSuccess').classList.remove('show');
+            document.getElementById('profileOverlay').classList.add('active');
+        }
+
+        function closeProfile() {
+            document.getElementById('profileOverlay').classList.remove('active');
+        }
+
+        async function saveProfile() {
+            const user = App.getCurrentUser();
+            if (!user) {
+                return;
+            }
+            
+            const userName = document.getElementById('profileUserName').value;
+            const password = document.getElementById('profilePassword').value;
+            const confirmPassword = document.getElementById('profileConfirmPassword').value;
+            const errorDiv = document.getElementById('profileError');
+            const successDiv = document.getElementById('profileSuccess');
+            
+            errorDiv.textContent = '';
+            successDiv.classList.remove('show');
+            
+            if (!userName.trim()) {
+                errorDiv.textContent = '用户名不能为空';
+                return;
+            }
+            
+            if (password || confirmPassword) {
+                if (password !== confirmPassword) {
+                    errorDiv.textContent = '两次输入的密码不一致';
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    errorDiv.textContent = '密码长度至少6位';
+                    return;
+                }
+            }
+            
+            const result = await App.updateUserProfile(userName, password || null);
+            if (result.success) {
+                const updatedUser = App.getCurrentUser();
+                updateUserUI(updatedUser);
+                successDiv.classList.add('show');
+                
+                setTimeout(() => {
+                    closeProfile();
+                }, 1500);
+            } else {
+                errorDiv.textContent = result.message || '修改失败';
+            }
+        }
+
+        function handleMenuClick(type) {
+            const user = App.getCurrentUser();
+            if (!user) {
+                openLogin();
+                return;
+            }
+
+            switch(type) {
+                case 'history':
+                    location.href = 'bookshelf.html#history';
+                    break;
+                case 'likes':
+                case 'download':
+                    alert('功能开发中');
+                    break;
+                default:
+                    alert('功能开发中');
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const toggleBtn = document.getElementById('theme-toggle');
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                toggleBtn.textContent = '☼';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.add('light-mode');
+                toggleBtn.textContent = '☽';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const toggleBtn = document.getElementById('theme-toggle');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                toggleBtn.textContent = '☽';
+            } else {
+                document.body.classList.remove('light-mode');
+                toggleBtn.textContent = '☼';
+            }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            loadTheme();
+        });
+    </script>
+</body>
+</html>

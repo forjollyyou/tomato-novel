@@ -1,0 +1,12 @@
+{
+    "userId": "user002",
+    "userName": "小说爱好者",
+    "collectedBooks": ["guize_guaitan", "chuanyue_huangzi"],
+    "readingProgress": {
+        "guize_guaitan": {
+            "currentChapter": 7,
+            "lastReadTime": "2026-05-27 10:00:00"
+        }
+    },
+    "readingHistory": ["guize_guaitan", "chuanyue_huangzi"]
+}
